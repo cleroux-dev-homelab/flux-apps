@@ -22,11 +22,29 @@ spec:
               value: "https://vaultwarden.${PRIVATE_DOMAIN}"
             - name: SIGNUPS_ALLOWED
               value: "false"
+            # Login through Authelia; existing accounts are linked by their LLDAP email
+            - name: SSO_ENABLED
+              value: "true"
+            - name: SSO_AUTHORITY
+              value: "https://auth.${PRIVATE_DOMAIN}"
+            - name: SSO_CLIENT_ID
+              value: "vaultwarden"
+            - name: SSO_SIGNUPS_ALLOWED
+              value: "false"
+            # Authelia only guards the login; Vaultwarden keeps its own sessions, so the apps
+            # aren't logged out whenever Authelia's tokens expire
+            - name: SSO_AUTH_ONLY_NOT_SESSION
+              value: "true"
+            # Password logins stay possible until every Bitwarden app has been tested with SSO
+            - name: SSO_ONLY
+              value: "false"
           envFrom:
             - secretRef:
                 name: admin-token
             - secretRef:
                 name: smtp-config
+            - secretRef:
+                name: vaultwarden-oidc
           volumeMounts:
             - name: data
               mountPath: /data
