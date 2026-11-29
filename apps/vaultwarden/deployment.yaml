@@ -35,9 +35,9 @@ spec:
             # aren't logged out whenever Authelia's tokens expire
             - name: SSO_AUTH_ONLY_NOT_SESSION
               value: "true"
-            # Password logins stay possible until every Bitwarden app has been tested with SSO
+            # No password logins, so Authelia's passkey check can't be skipped
             - name: SSO_ONLY
-              value: "false"
+              value: "true"
           envFrom:
             - secretRef:
                 name: admin-token
