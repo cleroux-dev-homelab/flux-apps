@@ -5,7 +5,7 @@ metadata:
   name: vaultwarden
   annotations:
     gethomepage.dev/enabled: "true"
-    gethomepage.dev/group: Admin
+    gethomepage.dev/group: Applications
     gethomepage.dev/name: Vaultwarden
     gethomepage.dev/description: Vault Password
     gethomepage.dev/icon: vaultwarden.png
