@@ -15,6 +15,14 @@
         icon: switch.png
         href: http://switch.lan
         description: Swtich Management Web Interface
+    - Authelia:
+        icon: authelia.png
+        href: https://auth.home.cleroux.dev
+        description: Authelia Login Page
+    - LLDAP:
+        icon: lldap.png
+        href: https://lldap.home.cleroux.dev
+        description: LLDAP Management Web Interface
 
 - Links:
     - YouTube:
