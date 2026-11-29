@@ -12,7 +12,7 @@ resources:
   - ./service.yaml
   - ./route.yaml
   # Imports bank emails into Actual
-  - ./tx-parser-config.yaml
-  - ./tx-parser-secret.yaml
-  - ./tx-parser.yaml
-  - ./actual-http.yaml
+  # - ./tx-parser-config.yaml
+  # - ./tx-parser-secret.yaml
+  # - ./tx-parser.yaml
+  # - ./actual-http.yaml
