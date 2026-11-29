@@ -7,6 +7,14 @@
         icon: grafana.png
         href: https://grafana.${PRIVATE_DOMAIN}
         description: Monitoring Dashboard
+    - Unifi 6 - OpenWRT:
+        icon: unifi.png
+        href: https://u6-plus.lan/cgi-bin/luci/
+        description: AP Management Web Interface
+    - Managed Switch:
+        icon: switch.png
+        href: http://switch.lan
+        description: Swtich Management Web Interface
 
 - Links:
     - YouTube:
