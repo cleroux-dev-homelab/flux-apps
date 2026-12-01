@@ -1,4 +1,3 @@
----
 # HTTP API in front of Actual, for tx-parser only. It logs in with Actual's server
 # password, as Actual's built-in admin, so it can reach every budget on the server.
 apiVersion: apps/v1
@@ -17,7 +16,7 @@ spec:
     spec:
       containers:
         - name: actual-http
-          image: docker.io/jhonderson/actual-http-api:26.11.0 # {"$imagepolicy": "flux-system:actual-http"}
+          image: docker.io/jhonderson/actual-http-api:26.12.0 # {"$imagepolicy": "flux-system:actual-http"}
           env:
             - name: ACTUAL_SERVER_URL
               value: http://actual-server:5006
