@@ -6,6 +6,7 @@ resources:
   - ./audiobookshelf.yaml
   - ./calibre-web.yaml
   - ./homepage.yaml
+  - ./immich.yaml
   - ./jellyfin.yaml
   - ./mealie.yaml
   - ./paperless-ngx.yaml

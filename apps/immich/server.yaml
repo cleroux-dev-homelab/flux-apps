@@ -1,0 +1,119 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: immich-server
+spec:
+  replicas: 1
+  # The thumbnail and transcode volumes are ReadWriteOnce
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: immich-server
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: immich-server
+    spec:
+      securityContext:
+        # Group-writable on the Photos share (root:users 2775), and the GPU's render group for transcoding
+        runAsUser: 1000
+        runAsGroup: 100
+        supplementalGroups:
+          - 303 # render
+      containers:
+        - name: immich-server
+          image: ghcr.io/immich-app/immich-server:v3.4.2
+          securityContext:
+            privileged: true # /dev/dri is only usable from a privileged container, as for Jellyfin
+          ports:
+            - name: http
+              containerPort: 2283
+          env:
+            - name: TZ
+              value: America/Toronto
+            - name: IMMICH_CONFIG_FILE
+              value: /config/immich.json
+            - name: DB_HOSTNAME
+              value: immich-pg-rw
+            - name: DB_DATABASE_NAME
+              value: immich
+            - name: DB_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: immich-pg-app
+                  key: username
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: immich-pg-app
+                  key: password
+            - name: REDIS_HOSTNAME
+              value: immich-valkey
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: immich-valkey-auth
+                  key: password
+          startupProbe:
+            httpGet:
+              path: /api/server/ping
+              port: http
+            periodSeconds: 10
+            # Database migrations after an upgrade can take a while
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /api/server/ping
+              port: http
+          livenessProbe:
+            httpGet:
+              path: /api/server/ping
+              port: http
+          resources:
+            requests:
+              cpu: 100m
+              memory: 512Mi
+            limits:
+              memory: 4Gi
+          volumeMounts:
+            - name: photos
+              mountPath: /data
+            - name: thumbs
+              mountPath: /data/thumbs
+            - name: encoded-video
+              mountPath: /data/encoded-video
+            - name: config
+              mountPath: /config
+              readOnly: true
+            - name: device-dri
+              mountPath: /dev/dri
+      volumes:
+        - name: photos
+          persistentVolumeClaim:
+            claimName: immich-pvc-photos
+        - name: thumbs
+          persistentVolumeClaim:
+            claimName: immich-thumbs
+        - name: encoded-video
+          persistentVolumeClaim:
+            claimName: immich-encoded-video
+        - name: config
+          secret:
+            secretName: immich-config
+        - name: device-dri
+          hostPath:
+            path: /dev/dri
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: immich-server
+spec:
+  selector:
+    app.kubernetes.io/name: immich-server
+  ports:
+    - name: http
+      port: 2283
+      targetPort: http

@@ -1,0 +1,79 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: immich-machine-learning
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: immich-machine-learning
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: immich-machine-learning
+    spec:
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 100
+        supplementalGroups:
+          - 303 # render
+      containers:
+        - name: immich-machine-learning
+          # OpenVINO runs the models on the Iris Xe; drop the suffix to fall back to the CPU.
+          # v3.4.2 has no OpenVINO build and made no machine-learning changes.
+          image: ghcr.io/immich-app/immich-machine-learning:v3.4.1-openvino
+          securityContext:
+            privileged: true # /dev/dri is only usable from a privileged container, as for Jellyfin
+          ports:
+            - name: http
+              containerPort: 3003
+          env:
+            - name: MACHINE_LEARNING_MODEL_REVISION
+              value: v2
+          startupProbe:
+            httpGet:
+              path: /ping
+              port: http
+            periodSeconds: 10
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /ping
+              port: http
+          livenessProbe:
+            httpGet:
+              path: /ping
+              port: http
+          resources:
+            requests:
+              cpu: 100m
+              memory: 1Gi
+            limits:
+              memory: 8Gi
+          volumeMounts:
+            - name: cache
+              mountPath: /cache
+            - name: device-dri
+              mountPath: /dev/dri
+      volumes:
+        - name: cache
+          persistentVolumeClaim:
+            claimName: immich-ml-cache
+        - name: device-dri
+          hostPath:
+            path: /dev/dri
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: immich-machine-learning
+spec:
+  selector:
+    app.kubernetes.io/name: immich-machine-learning
+  ports:
+    - name: http
+      port: 3003
+      targetPort: http
