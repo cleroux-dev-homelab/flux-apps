@@ -98,6 +98,9 @@ spec:
               mountPath: /config
             - name: data
               mountPath: /data
+            # qBittorrent setting "Keep incomplete torrents in"
+            - name: incomplete
+              mountPath: /incomplete
         # In this pod so that the sites it opens also see the VPN address
         - name: flaresolverr
           image: ghcr.io/flaresolverr/flaresolverr:v3.5.2 # {"$imagepolicy": "flux-system:flaresolverr"}
@@ -114,3 +117,10 @@ spec:
         - name: data
           persistentVolumeClaim:
             claimName: media-pvc-data
+        # On worker-01's SSD: unfinished torrents get scattered small writes, which crawl over NFS
+        # to totoro's hard drives. Finished ones move to /data in one sequential copy. Directory,
+        # not DirectoryOrCreate: if the subvolume isn't mounted the pod waits instead of filling /var.
+        - name: incomplete
+          hostPath:
+            path: /var/lib/downloads/qbittorrent
+            type: Directory
