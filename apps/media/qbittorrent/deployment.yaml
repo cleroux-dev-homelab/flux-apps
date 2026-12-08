@@ -39,7 +39,7 @@ spec:
               value: wireguard
             # Fail loudly instead of falling back to userspace if worker-01 lacks the module
             - name: WIREGUARD_IMPLEMENTATION
-              value: kernel
+              value: kernelspace
             # network-policy.yaml only lets this port out
             - name: WIREGUARD_ENDPOINT_PORT
               value: "1637"
