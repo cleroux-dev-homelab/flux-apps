@@ -1,0 +1,69 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: qui
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: qui
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: qui
+    spec:
+      containers:
+        - name: qui
+          image: ghcr.io/autobrr/qui:v1.37.0 # {"$imagepolicy": "flux-system:qui"}
+          env:
+            - name: PUID
+              value: "1000"
+            - name: PGID
+              value: "100"
+            - name: TZ
+              value: America/Toronto
+            - name: QUI__HOST
+              value: 0.0.0.0
+            # service.yaml and route.yaml use this port
+            - name: QUI__PORT
+              value: "7476"
+            - name: QUI__LOG_LEVEL
+              value: INFO
+            # Flux sets the version
+            - name: QUI__CHECK_FOR_UPDATES
+              value: "false"
+            - name: QUI__DISABLE_SELF_UPDATE
+              value: "true"
+            # It would fetch every tracker's favicon from the home IP, outside the VPN
+            - name: QUI__TRACKER_ICONS_FETCH_ENABLED
+              value: "false"
+            - name: QUI__OIDC_ENABLED
+              value: "true"
+            - name: QUI__OIDC_ISSUER
+              value: https://auth.${PRIVATE_DOMAIN}
+            - name: QUI__OIDC_CLIENT_ID
+              value: qui
+            - name: QUI__OIDC_REDIRECT_URL
+              value: https://qui.${PRIVATE_DOMAIN}/api/auth/oidc/callback
+            - name: QUI__OIDC_DISABLE_BUILT_IN_LOGIN
+              value: "true"
+          envFrom:
+            - secretRef:
+                name: qui-oidc
+          ports:
+            - name: web
+              containerPort: 7476
+          readinessProbe:
+            httpGet:
+              path: /healthz/readiness
+              port: web
+          volumeMounts:
+            - name: config
+              mountPath: /config
+      volumes:
+        - name: config
+          persistentVolumeClaim:
+            claimName: qui-config

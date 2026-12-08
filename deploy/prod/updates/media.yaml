@@ -45,3 +45,27 @@ spec:
   policy:
     semver:
       range: "3.x"
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: qui
+spec:
+  image: "ghcr.io/autobrr/qui"
+  interval: 1h
+  provider: generic
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: qui
+spec:
+  imageRepositoryRef:
+    name: qui
+  filterTags:
+    # Releases only: the nightly tags (v1.38.0-nightly.20261208) don't match
+    pattern: '^v(?P<version>\d+\.\d+\.\d+)$'
+    extract: "$version"
+  policy:
+    semver:
+      range: "1.x"
