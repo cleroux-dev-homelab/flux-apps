@@ -17,3 +17,18 @@ spec:
       backendRefs:
         - name: prowlarr
           port: 9696
+---
+# A search on a site behind Cloudflare waits for FlareSolverr (30-60 s), past Envoy's default
+# 15 s request timeout
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: prowlarr
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: prowlarr
+  timeout:
+    http:
+      requestTimeout: 120s
