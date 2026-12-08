@@ -1,30 +1,31 @@
 ---
+# Read-only here: the *arr apps write to the same share through their own volumes
 apiVersion: v1
 kind: PersistentVolume
 metadata:
-  name: jellyfin-pv-nfs-movies
+  name: jellyfin-pv-nfs-media
 spec:
   storageClassName: ""
   capacity:
-    storage: 4Ti
+    storage: 6Ti
   accessModes:
     - ReadWriteMany
   persistentVolumeReclaimPolicy: Retain
   nfs:
     server: totoro.lan
-    path: /Movies
-    readOnly: false
+    path: /Media
+    readOnly: true
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: jellyfin-pvc-movies
+  name: jellyfin-pvc-media
 spec:
   storageClassName: ""
-  volumeName: jellyfin-pv-nfs-movies
+  volumeName: jellyfin-pv-nfs-media
   accessModes:
     - ReadWriteMany
   volumeMode: Filesystem
   resources:
     requests:
-      storage: 4Ti
+      storage: 6Ti

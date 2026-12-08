@@ -5,6 +5,9 @@ metadata:
   name: jellyfin
 spec:
   replicas: 1
+  # A rolling update would start a second pod on the same database (one node, so RWO doesn't stop it)
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app.kubernetes.io/name: jellyfin
@@ -41,11 +44,13 @@ spec:
             - mountPath: /dev/dri
               name: device-dri
 
-            # NFS Shares
-            - name: nfs-movies
+            # NFS share. The library folders keep their old paths, which Jellyfin's items are keyed on.
+            - name: nfs-media
               mountPath: /movies
-            - name: nfs-shows
+              subPath: movies
+            - name: nfs-media
               mountPath: /shows
+              subPath: shows
       volumes:
         - name: config
           persistentVolumeClaim:
@@ -59,12 +64,8 @@ spec:
           hostPath:
             path: /dev/dri
 
-        # NFS shares
-        - name: nfs-movies
+        # NFS share
+        - name: nfs-media
           persistentVolumeClaim:
-            claimName: jellyfin-pvc-movies
-            readOnly: true
-        - name: nfs-shows
-          persistentVolumeClaim:
-            claimName: jellyfin-pvc-shows
+            claimName: jellyfin-pvc-media
             readOnly: true
