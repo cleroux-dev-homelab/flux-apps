@@ -1,6 +1,7 @@
 ---
-# Second kill switch, outside the pod: if gluetun's own firewall ever goes away, the only traffic
-# that can still leave is WireGuard to AirVPN. Inbound (the web UI) and its replies are unaffected.
+# Egress is the second kill switch, outside the pod: if gluetun's own firewall ever goes away, the only
+# traffic that can still leave is WireGuard to AirVPN. Ingress keeps the other pods of the cluster away
+# from qBittorrent, and the proxy and FlareSolverr (an open way out through the VPN) to Prowlarr.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -17,3 +18,20 @@ spec:
             # Must match WIREGUARD_ENDPOINT_PORT in deployment.yaml
             - port: "1637"
               protocol: UDP
+  ingress:
+    # qui now, Sonarr and Radarr later
+    - fromEndpoints:
+        - {}
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: prowlarr
+      toPorts:
+        - ports:
+            - port: "8888"
+              protocol: TCP
+            - port: "8191"
+              protocol: TCP

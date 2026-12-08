@@ -6,6 +6,8 @@ namespace: media
 resources:
   - ./namespace.yaml
   - ./nfs.yaml
+  - ./network-policy.yaml
 
   - ./qbittorrent
   - ./qui
+  - ./prowlarr

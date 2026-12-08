@@ -30,6 +30,9 @@ spec:
             capabilities:
               add:
                 - NET_ADMIN
+          ports:
+            - name: proxy
+              containerPort: 8888
           env:
             - name: TZ
               value: America/Toronto
@@ -43,13 +46,21 @@ spec:
             # network-policy.yaml only lets this port out
             - name: WIREGUARD_ENDPOINT_PORT
               value: "1637"
+            # Keeps the tunnel's state alive in calcifer's NAT and Cilium's connection tracking, which
+            # otherwise drop peers coming in through the forwarded port once the tunnel has been quiet
+            - name: WIREGUARD_PERSISTENT_KEEPALIVE_INTERVAL
+              value: 25s
             - name: SERVER_CITIES
               value: Montreal,Toronto Ontario
             # The port forwarded by AirVPN (Client Area > Ports), the same as qBittorrent's
             - name: FIREWALL_VPN_INPUT_PORTS
               value: "14086"
+            # qBittorrent's web UI, the HTTP proxy and FlareSolverr; network-policy.yaml says who may use them
             - name: FIREWALL_INPUT_PORTS
-              value: "8080"
+              value: "8080,8888,8191"
+            # Prowlarr sends its searches through it, so torrent sites see the VPN address
+            - name: HTTPPROXY
+              value: "on"
             # Pods and Services: replies to the gateway and the *arr apps must not go into the tunnel
             - name: FIREWALL_OUTBOUND_SUBNETS
               value: 10.42.0.0/16,10.43.0.0/16
@@ -87,6 +98,15 @@ spec:
               mountPath: /config
             - name: data
               mountPath: /data
+        # In this pod so that the sites it opens also see the VPN address
+        - name: flaresolverr
+          image: ghcr.io/flaresolverr/flaresolverr:v3.5.2 # {"$imagepolicy": "flux-system:flaresolverr"}
+          env:
+            - name: TZ
+              value: America/Toronto
+          ports:
+            - name: flaresolverr
+              containerPort: 8191
       volumes:
         - name: config
           persistentVolumeClaim:
