@@ -1,0 +1,96 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: qbittorrent
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: qbittorrent
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: qbittorrent
+    spec:
+      # gluetun's resolver, which sends lookups through the tunnel. Its firewall blocks the cluster DNS.
+      dnsPolicy: None
+      dnsConfig:
+        nameservers:
+          - 127.0.0.1
+      initContainers:
+        # A native sidecar: it starts first, qBittorrent waits for its startup probe, and the pod's
+        # only way out is its tunnel
+        - name: gluetun
+          image: ghcr.io/qdm12/gluetun:v3.41.3 # {"$imagepolicy": "flux-system:gluetun"}
+          restartPolicy: Always
+          securityContext:
+            capabilities:
+              add:
+                - NET_ADMIN
+          env:
+            - name: TZ
+              value: America/Toronto
+            - name: VPN_SERVICE_PROVIDER
+              value: airvpn
+            - name: VPN_TYPE
+              value: wireguard
+            # Fail loudly instead of falling back to userspace if worker-01 lacks the module
+            - name: WIREGUARD_IMPLEMENTATION
+              value: kernel
+            # network-policy.yaml only lets this port out
+            - name: WIREGUARD_ENDPOINT_PORT
+              value: "1637"
+            - name: SERVER_CITIES
+              value: Montreal,Toronto Ontario
+            # The port forwarded by AirVPN (Client Area > Ports), the same as qBittorrent's
+            - name: FIREWALL_VPN_INPUT_PORTS
+              value: "14086"
+            - name: FIREWALL_INPUT_PORTS
+              value: "8080"
+            # Pods and Services: replies to the gateway and the *arr apps must not go into the tunnel
+            - name: FIREWALL_OUTBOUND_SUBNETS
+              value: 10.42.0.0/16,10.43.0.0/16
+          envFrom:
+            - secretRef:
+                name: gluetun-wireguard
+          startupProbe:
+            exec:
+              command:
+                - /gluetun-entrypoint
+                - healthcheck
+            periodSeconds: 2
+            failureThreshold: 60
+      containers:
+        - name: qbittorrent
+          image: ghcr.io/linuxserver/qbittorrent:5.3.1_v2.1.3-ls492 # {"$imagepolicy": "flux-system:qbittorrent"}
+          env:
+            - name: PUID
+              value: "1000"
+            - name: PGID
+              value: "100" # users, the group of the Media share
+            - name: UMASK
+              value: "002"
+            - name: TZ
+              value: America/Toronto
+            - name: WEBUI_PORT
+              value: "8080"
+            - name: TORRENTING_PORT
+              value: "14086"
+          ports:
+            - name: web
+              containerPort: 8080
+          volumeMounts:
+            - name: config
+              mountPath: /config
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: config
+          persistentVolumeClaim:
+            claimName: qbittorrent-config
+        - name: data
+          persistentVolumeClaim:
+            claimName: media-pvc-data

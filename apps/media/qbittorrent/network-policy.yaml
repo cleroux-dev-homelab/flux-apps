@@ -1,0 +1,19 @@
+---
+# Second kill switch, outside the pod: if gluetun's own firewall ever goes away, the only traffic
+# that can still leave is WireGuard to AirVPN. Inbound (the web UI) and its replies are unaffected.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: qbittorrent-vpn-only
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: qbittorrent
+  egress:
+    - toEntities:
+        - world
+      toPorts:
+        - ports:
+            # Must match WIREGUARD_ENDPOINT_PORT in deployment.yaml
+            - port: "1637"
+              protocol: UDP

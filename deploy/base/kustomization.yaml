@@ -9,6 +9,7 @@ resources:
   - ./immich.yaml
   - ./jellyfin.yaml
   - ./mealie.yaml
+  - ./media.yaml
   - ./paperless-ngx.yaml
   - ./vaultwarden.yaml
   - ./vikunja.yaml

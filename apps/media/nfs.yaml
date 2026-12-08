@@ -1,0 +1,31 @@
+---
+# totoro's Media share, mounted whole at /data in every pod: hardlinks from torrents/ into
+# movies/ and shows/ only work within one mount
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: media-pv-nfs-data
+spec:
+  storageClassName: ""
+  capacity:
+    storage: 6Ti
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  nfs:
+    server: totoro.lan
+    path: /Media
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: media-pvc-data
+spec:
+  storageClassName: ""
+  volumeName: media-pv-nfs-data
+  accessModes:
+    - ReadWriteMany
+  volumeMode: Filesystem
+  resources:
+    requests:
+      storage: 6Ti
