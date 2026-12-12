@@ -15,6 +15,8 @@
 #   - LQ groups (YTS and the like) -500 instead of rejected, x265 at 1080p or without HDR -200
 #     instead of rejected: some titles only exist in those releases on public trackers.
 #   - AV1 allowed: the projector decodes it.
+#   - The 4K profiles need a score of 500 at least, HDR from a non-LQ group or a tiered group:
+#     quality ranks before score, so any SDR or LQ 4K rip would otherwise replace a good 1080p file.
 #   - Sizes capped at 250 MB/min for 4K and 125 for 1080p, about 30 and 15 GB for two hours: the
 #     guide sets no maximum, and the media share can't hold remux-sized files.
 # Each title sits in one of three profiles, chosen in Radarr or Sonarr: 4K for what's worth it,
@@ -60,8 +62,7 @@ radarr:
         name: Movies 4K
         reset_unmatched_scores:
           enabled: true
-        # Low enough for the last-resort releases (LQ -500, stereo -300, x265 without HDR -200)
-        min_format_score: -1500
+        min_format_score: 500
         # An upgrade must gain at least this much: SDR to HDR, HDR10 to DV, an LQ release replaced.
         # One good release never replaces another for a better group or audio.
         min_upgrade_format_score: 500
@@ -251,7 +252,7 @@ sonarr:
         name: Series 4K
         reset_unmatched_scores:
           enabled: true
-        min_format_score: -1500
+        min_format_score: 500
         min_upgrade_format_score: 500
         upgrade:
           allowed: true
