@@ -1,4 +1,3 @@
----
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -17,7 +16,7 @@ spec:
     spec:
       containers:
         - name: sonarr
-          image: ghcr.io/linuxserver/sonarr:4.0.20.3014-ls8 # {"$imagepolicy": "flux-system:sonarr"}
+          image: ghcr.io/linuxserver/sonarr:4.0.20.3014-ls329 # {"$imagepolicy": "flux-system:sonarr"}
           env:
             - name: PUID
               value: "1000"
