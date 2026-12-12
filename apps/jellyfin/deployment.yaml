@@ -34,6 +34,14 @@ spec:
           ports:
             - name: jellyfin
               containerPort: 8096
+          # Intro Skipper's and trickplay's ffmpeg runs took every core of worker-01 and starved
+          # k3s. Playback transcodes run on Quick Sync, so half the node is enough. Without a
+          # request of its own, the limit would also be reserved as the request.
+          resources:
+            requests:
+              cpu: 500m
+            limits:
+              cpu: "4"
           volumeMounts:
             - name: config
               mountPath: /config
