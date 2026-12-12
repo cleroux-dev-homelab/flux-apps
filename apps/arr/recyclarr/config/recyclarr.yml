@@ -7,9 +7,10 @@
 #     unknown one.
 #   - Audio: DD+ Atmos +150, the only format the Beam still receives as Atmos. TrueHD and the other
 #     lossless formats 0: the projector decodes them to PCM 5.1, so they gain nothing.
-#   - DTS -1200, lossless or not: the Jellyfin app on the projector crashes on it, and converting it
-#     makes the server re-encode Dolby Vision to H.264. That outweighs DV, so a DTS release only
-#     comes when nothing else exists, and gets replaced once something does.
+#   - DTS rejected on 4K, lossless or not: the Jellyfin app on the projector crashes on it, and
+#     converting it makes the server re-encode Dolby Vision to H.264. A penalty isn't enough, since
+#     quality ranks before score: any 4K release would still replace a 1080p file. At 1080p it only
+#     costs an audio conversion, so -100 there, a tie-breaker.
 #   - Mono and stereo -300.
 #   - LQ groups (YTS and the like) -500 instead of rejected, x265 at 1080p or without HDR -200
 #     instead of rejected: some titles only exist in those releases on public trackers.
@@ -150,9 +151,17 @@ radarr:
           - 8e109e50e0a0b83a5098b056e13bf6db # DTS-HD HRA
           - f9f847ac70a0af62ea4a08280b859636 # DTS-ES
           - 1c1a4c5e823891c75bc50380a6866f73 # DTS
-        score: -1200
+        score: -10000
         assign_scores_to:
           - name: Movies 4K
+      - trash_ids:
+          - 2f22d89048b01681dde8afe203bf2e95 # DTS X
+          - dcf3ec6938fa32445f590a4da84256cd # DTS-HD MA
+          - 8e109e50e0a0b83a5098b056e13bf6db # DTS-HD HRA
+          - f9f847ac70a0af62ea4a08280b859636 # DTS-ES
+          - 1c1a4c5e823891c75bc50380a6866f73 # DTS
+        score: -100
+        assign_scores_to:
           - name: Movies 1080p
           - name: Movies (as is)
 
@@ -295,10 +304,18 @@ sonarr:
           - cfa5fbd8f02a86fc55d8d223d06a5e1f # DTS-HD HRA
           - c1a25cd67b5d2e08287c957b1eb903ec # DTS-ES
           - 5964f2a8b3be407d083498e4459d05d0 # DTS
-        score: -1200
+        score: -10000
+        assign_scores_to:
+          - name: Series 4K
+      - trash_ids:
+          - 9d00418ba386a083fbf4d58235fc37ef # DTS X
+          - c429417a57ea8c41d57e6990a8b0033f # DTS-HD MA
+          - cfa5fbd8f02a86fc55d8d223d06a5e1f # DTS-HD HRA
+          - c1a25cd67b5d2e08287c957b1eb903ec # DTS-ES
+          - 5964f2a8b3be407d083498e4459d05d0 # DTS
+        score: -100
         assign_scores_to:
           - name: Series 1080p
-          - name: Series 4K
           - name: Series (as is)
 
       # Last resort instead of rejected
