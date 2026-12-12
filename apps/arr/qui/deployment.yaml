@@ -1,4 +1,3 @@
----
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -17,7 +16,7 @@ spec:
     spec:
       containers:
         - name: qui
-          image: ghcr.io/autobrr/qui:v1.37.0 # {"$imagepolicy": "flux-system:qui"}
+          image: ghcr.io/autobrr/qui:v1.38.0 # {"$imagepolicy": "flux-system:qui"}
           env:
             - name: PUID
               value: "1000"
