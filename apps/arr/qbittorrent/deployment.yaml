@@ -116,7 +116,7 @@ spec:
             claimName: qbittorrent-config
         - name: data
           persistentVolumeClaim:
-            claimName: media-pvc-data
+            claimName: arr-pvc-data
         # On worker-01's SSD: unfinished torrents get scattered small writes, which crawl over NFS
         # to totoro's hard drives. Finished ones move to /data in one sequential copy. Directory,
         # not DirectoryOrCreate: if the subvolume isn't mounted the pod waits instead of filling /var.

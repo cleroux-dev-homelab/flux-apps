@@ -3,13 +3,13 @@ kind: Kustomization
 
 resources:
   - ./actual-server.yaml
+  - ./arr.yaml
   - ./audiobookshelf.yaml
   - ./calibre-web.yaml
   - ./homepage.yaml
   - ./immich.yaml
   - ./jellyfin.yaml
   - ./mealie.yaml
-  - ./media.yaml
   - ./paperless-ngx.yaml
   - ./vaultwarden.yaml
   - ./vikunja.yaml

@@ -8,11 +8,11 @@ resources:
 
   - ./actual-http.yaml
   - ./actual-server.yaml
+  - ./arr.yaml
   - ./audiobookshelf.yaml
   - ./calibre-web.yaml
   - ./homepage.yaml
   - ./jellyfin.yaml
   - ./mealie.yaml
-  - ./media.yaml
   - ./vaultwarden.yaml
   - ./vikunja.yaml

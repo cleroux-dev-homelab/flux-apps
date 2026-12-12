@@ -19,9 +19,14 @@ spec:
             - port: "1637"
               protocol: UDP
   ingress:
-    # qui now, Sonarr and Radarr later
     - fromEndpoints:
-        - {}
+        - matchExpressions:
+            - key: app.kubernetes.io/name
+              operator: In
+              values:
+                - qui
+                - sonarr
+                - radarr
       toPorts:
         - ports:
             - port: "8080"

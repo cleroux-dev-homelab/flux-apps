@@ -24,7 +24,7 @@ spec:
               value: "100"
             - name: TZ
               value: America/Toronto
-            # Authelia's gate is the login; ../network-policy.yaml keeps every other pod away
+            # Authelia's gate is the login; network-policy.yaml keeps every other pod away
             - name: PROWLARR__AUTH__METHOD
               value: External
             - name: PROWLARR__LOG__ANALYTICSENABLED

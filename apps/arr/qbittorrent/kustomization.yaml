@@ -1,13 +1,11 @@
 ---
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-namespace: media
+namespace: arr
 
 resources:
-  - ./namespace.yaml
-  - ./nfs.yaml
+  - ./deployment.yaml
+  - ./pvc.yaml
+  - ./service.yaml
   - ./network-policy.yaml
-
-  - ./qbittorrent
-  - ./qui
-  - ./prowlarr
+  - ./wireguard-secret.yaml
