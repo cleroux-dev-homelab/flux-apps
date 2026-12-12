@@ -1,0 +1,313 @@
+# yaml-language-server: $schema=https://schemas.recyclarr.dev/v8/config-schema.json
+
+# Built on the TRaSH Guides' French MULTi.VO profiles: the original audio comes first, French is a
+# bonus. Scores that differ from the guide:
+#   - Languages: the Québec dub +1000, both dubs +500, a MULTi with an unnamed dub +0 (the guide
+#     gives it +500, but it's usually the France dub), the France and Belgium dubs rejected.
+#   - Audio: lossless +200, DD+ Atmos +150, other lossy 0, mono and stereo -300. The guide's scores
+#     (TrueHD Atmos 5000, DD+ Atmos 3000) would outweigh language and release groups.
+#   - LQ groups (YTS and the like) -500 instead of rejected, x265 without HDR -200 instead of
+#     rejected: some movies only exist in those releases on public trackers.
+#   - AV1 allowed: the projector decodes it.
+
+radarr:
+  movies:
+    base_url: http://radarr:7878
+    api_key: !env_var RADARR_API_KEY
+    delete_old_custom_formats: true
+
+    quality_definition:
+      type: movie
+
+    # Applies to new imports only: movies already in the library keep their folder and file names
+    media_naming:
+      folder: jellyfin-tmdb
+      movie:
+        rename: true
+        standard: jellyfin-tmdb
+
+    quality_profiles:
+      - trash_id: 92ead7022d13a7858d54e328e6a2f8f9 # [French MULTi.VO] UHD Bluray + WEB
+        name: Movies 4K
+        reset_unmatched_scores:
+          enabled: true
+        # Low enough for the last-resort releases (LQ -500, stereo -300, x265 without HDR -200)
+        min_format_score: -1500
+        # An upgrade must gain at least this much: a Québec dub, SDR to HDR, an LQ release
+        # replaced. One good release never replaces another for a better group or audio.
+        min_upgrade_format_score: 500
+        upgrade:
+          allowed: true
+          until_quality: Bluray|WEB 2160p
+          until_score: 3000
+        # The guide's profile has Remux-1080p under 2160p; a 1080p fallback instead
+        qualities:
+          - name: Bluray|WEB 2160p
+            qualities:
+              - Bluray-2160p
+              - WEBDL-2160p
+              - WEBRip-2160p
+          - name: Bluray|WEB 1080p
+            qualities:
+              - Bluray-1080p
+              - WEBDL-1080p
+              - WEBRip-1080p
+
+      # The library imported as is: same rules, but Radarr never replaces a file on its own
+      - trash_id: 92ead7022d13a7858d54e328e6a2f8f9 # [French MULTi.VO] UHD Bluray + WEB
+        name: Movies (imported)
+        reset_unmatched_scores:
+          enabled: true
+        min_format_score: -1500
+        upgrade:
+          allowed: false
+        qualities:
+          - name: Bluray|WEB 2160p
+            qualities:
+              - Bluray-2160p
+              - WEBDL-2160p
+              - WEBRip-2160p
+          - name: Bluray|WEB 1080p
+            qualities:
+              - Bluray-1080p
+              - WEBDL-1080p
+              - WEBRip-1080p
+
+    custom_format_groups:
+      skip:
+        - 9d5acd8f1da78dfbae788182f7605200 # [Audio] Audio Formats, scored below
+      add:
+        - trash_id: 59f7ab9ff64d0026b011b985b1cc8670 # [Unwanted] Unwanted Formats French
+          exclude:
+            - cae4ca30163749b891686f95532519bd # AV1
+
+    custom_formats:
+      # Languages
+      - trash_ids:
+          - b6ace47331a1d3b77942fc18156f6df6 # VFQ
+          - 95aa50f71a01c82354a7a2b385f1c4d8 # VQ
+        score: 1000
+        assign_scores_to:
+          - name: Movies 4K
+          - name: Movies (imported)
+      - trash_ids:
+          - 29b5f7b1a5f20f64228786c3ab1bdc7d # VF2
+        score: 500
+        assign_scores_to:
+          - name: Movies 4K
+          - name: Movies (imported)
+      - trash_ids:
+          - 0542a48746585dc4444bbbb8a6bdf6ea # Language: Original + French
+        score: 0
+        assign_scores_to:
+          - name: Movies 4K
+          - name: Movies (imported)
+      - trash_ids:
+          - 404c08fd0bd67f39b4d8e5709319094e # VFF (also matches TRUEFRENCH)
+          - 52772f1cad6b5d26c2551f79bc538a50 # VFI
+          - b3fb499641d7b3c2006be1d9eb014cb3 # VFB
+        score: -10000
+        assign_scores_to:
+          - name: Movies 4K
+          - name: Movies (imported)
+
+      # Audio
+      - trash_ids:
+          - 496f355514737f7d83bf7aa4d24f8169 # TrueHD ATMOS
+          - 3cafb66171b47f226146a0770576870f # TrueHD
+          - 2f22d89048b01681dde8afe203bf2e95 # DTS X
+          - dcf3ec6938fa32445f590a4da84256cd # DTS-HD MA
+          - a570d4a0e56a2874b64e5bfa55202a1b # FLAC
+          - e7c2fcae07cbada050a0af3357491d7b # PCM
+        score: 200
+        assign_scores_to:
+          - name: Movies 4K
+          - name: Movies (imported)
+      - trash_ids:
+          - 1af239278386be2919e1bcee0bde047e # DD+ ATMOS
+          - 417804f7f2c4308c1f4c5d380d4c4475 # ATMOS (undefined)
+        score: 150
+        assign_scores_to:
+          - name: Movies 4K
+          - name: Movies (imported)
+      - trash_ids:
+          - 89dac1be53d5268a7e10a19d3c896826 # 2.0 Stereo
+          - b124be9b146540f8e62f98fe32e49a2a # 1.0 Mono
+        score: -300
+        assign_scores_to:
+          - name: Movies 4K
+          - name: Movies (imported)
+
+      # Last resort instead of rejected
+      - trash_ids:
+          - 90a6f9a284dff5103f6346090e6280c8 # LQ
+          - e204b80c87be9497a8a6eaff48f72905 # LQ (Release Title)
+          - 48f031e76111f17ea94898f4cdc34fdc # FR LQ
+        score: -500
+        assign_scores_to:
+          - name: Movies 4K
+          - name: Movies (imported)
+      - trash_ids:
+          - 839bea857ed2c0a8e084f3cbdbd65ecb # x265 (no HDR/DV)
+        score: -200
+        assign_scores_to:
+          - name: Movies 4K
+          - name: Movies (imported)
+
+      # The guide's 4K profile has no 1080p, so no tiers for 1080p Blu-ray encodes; guide scores
+      - trash_ids:
+          - ed27ebfef2f323e964fb1f61391bcb35 # HD Bluray Tier 01
+          - c20c8647f2746a1f4c4262b0fbbeeeae # HD Bluray Tier 02
+          - 5608c71bcebba0a5e666223bae8c9227 # HD Bluray Tier 03
+          - 5322da05b19d857acc1e75be3edf47b3 # FR HD Bluray Tier 01
+          - 57f34251344be2e283fc30e00e458be6 # FR HD Bluray Tier 02
+        assign_scores_to:
+          - name: Movies 4K
+          - name: Movies (imported)
+
+sonarr:
+  series:
+    base_url: http://sonarr:8989
+    api_key: !env_var SONARR_API_KEY
+    delete_old_custom_formats: true
+
+    quality_definition:
+      type: series
+
+    # Applies to new imports only, as for movies
+    media_naming:
+      series: jellyfin-tvdb
+      season: default
+      episodes:
+        rename: true
+        standard: default
+        daily: default
+        anime: default
+
+    quality_profiles:
+      # 720p comes from the guide profile, under 1080p: taken only when no 1080p exists
+      - trash_id: 4c48f506c1116a3a57ae33f12346bd15 # [French MULTi.VO] HD Bluray + WEB (1080p)
+        name: Series 1080p
+        reset_unmatched_scores:
+          enabled: true
+        min_format_score: -1500
+        min_upgrade_format_score: 500
+        upgrade:
+          allowed: true
+          until_quality: Bluray|WEB 1080p
+          until_score: 3000
+
+      # For chosen shows; 1080p comes from the guide profile, under 2160p
+      - trash_id: 6fa7364373e8f06206871d9c20a4fb3e # [French MULTi.VO] UHD Bluray + WEB (2160p)
+        name: Series 4K
+        reset_unmatched_scores:
+          enabled: true
+        min_format_score: -1500
+        min_upgrade_format_score: 500
+        upgrade:
+          allowed: true
+          until_quality: Bluray|WEB 2160p
+          until_score: 3000
+
+      # Shows imported as they are. New episodes still download, but existing ones are never
+      # replaced on their own.
+      - trash_id: 4c48f506c1116a3a57ae33f12346bd15 # [French MULTi.VO] HD Bluray + WEB (1080p)
+        name: Series (imported)
+        reset_unmatched_scores:
+          enabled: true
+        min_format_score: -1500
+        upgrade:
+          allowed: false
+
+    custom_format_groups:
+      add:
+        - trash_id: a23c8675c79118544fd74153394fa589 # [Unwanted] Unwanted Formats French
+          exclude:
+            - 15a05bc7c1a36e2b57fd628f8977e2fc # AV1
+
+    custom_formats:
+      # Languages
+      - trash_ids:
+          - 7a7f4e4f58bd1058440236d033a90b67 # VFQ
+          - 82085412d9a53ba8d8e46fc624eb701d # VQ
+        score: 1000
+        assign_scores_to:
+          - name: Series 1080p
+          - name: Series 4K
+          - name: Series (imported)
+      - trash_ids:
+          - 34789ec3caa819f087e23bbf9999daf7 # VF2
+        score: 500
+        assign_scores_to:
+          - name: Series 1080p
+          - name: Series 4K
+          - name: Series (imported)
+      - trash_ids:
+          - 10e77b96ae4770a7de645a91a53ce29a # Language: Original + French
+        score: 0
+        assign_scores_to:
+          - name: Series 1080p
+          - name: Series 4K
+          - name: Series (imported)
+      - trash_ids:
+          - 2c29a39a4fdfd6d258799bc4c09731b9 # VFF (also matches TRUEFRENCH)
+          - b6816a0e1d4b64bf3550ad3b74b009b6 # VFI
+          - 0ce1e39a4676c6692ce47935278dac76 # VFB
+        score: -10000
+        assign_scores_to:
+          - name: Series 1080p
+          - name: Series 4K
+          - name: Series (imported)
+
+      # Audio
+      - trash_ids:
+          - 0d7824bb924701997f874e7ff7d4844a # TrueHD ATMOS
+          - 1808e4b9cee74e064dfae3f1db99dbfe # TrueHD
+          - 9d00418ba386a083fbf4d58235fc37ef # DTS X
+          - c429417a57ea8c41d57e6990a8b0033f # DTS-HD MA
+          - 851bd64e04c9374c51102be3dd9ae4cc # FLAC
+          - 30f70576671ca933adbdcfc736a69718 # PCM
+        score: 200
+        assign_scores_to:
+          - name: Series 1080p
+          - name: Series 4K
+          - name: Series (imported)
+      - trash_ids:
+          - 4232a509ce60c4e208d13825b7c06264 # DD+ ATMOS
+          - b6fbafa7942952a13e17e2b1152b539a # ATMOS (undefined)
+        score: 150
+        assign_scores_to:
+          - name: Series 1080p
+          - name: Series 4K
+          - name: Series (imported)
+      - trash_ids:
+          - 834e534f103938853ffced4203b53e72 # 2.0 Stereo
+          - bd6dd5e043aa27ff4696a08d011c7d96 # 1.0 Mono
+        score: -300
+        assign_scores_to:
+          - name: Series 1080p
+          - name: Series 4K
+          - name: Series (imported)
+
+      # Last resort instead of rejected
+      - trash_ids:
+          - 9c11cd3f07101cdba90a2d81cf0e56b4 # LQ
+          - e2315f990da2e2cbfc9fa5b7a6fcfe48 # LQ (Release Title)
+          - 3ba797e5dc13af4b8d9bb25e83d90de2 # FR LQ
+        score: -500
+        assign_scores_to:
+          - name: Series 1080p
+          - name: Series 4K
+          - name: Series (imported)
+      # Each one is the guide's golden rule for its profile; together they would count twice
+      - trash_ids:
+          - 47435ece6b99a0b477caf360e79ba0bb # x265 (HD)
+        score: -200
+        assign_scores_to:
+          - name: Series 1080p
+          - name: Series (imported)
+      - trash_ids:
+          - 9b64dff695c2115facf1b6ea59c9bd07 # x265 (no HDR/DV)
+        score: -200
+        assign_scores_to:
+          - name: Series 4K

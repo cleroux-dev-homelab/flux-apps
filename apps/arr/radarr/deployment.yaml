@@ -1,0 +1,59 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: radarr
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: radarr
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: radarr
+    spec:
+      containers:
+        - name: radarr
+          image: ghcr.io/linuxserver/radarr:7.0.3.10918-ls330 # {"$imagepolicy": "flux-system:radarr"}
+          env:
+            - name: PUID
+              value: "1000"
+            - name: PGID
+              value: "100" # users, the group of the Media share
+            - name: UMASK
+              value: "002"
+            - name: TZ
+              value: America/Toronto
+            # Authelia's gate is the login; network-policy.yaml keeps every other pod away
+            - name: RADARR__AUTH__METHOD
+              value: External
+            - name: RADARR__AUTH__APIKEY
+              valueFrom:
+                secretKeyRef:
+                  name: arr-api-keys
+                  key: RADARR_API_KEY
+            - name: RADARR__LOG__ANALYTICSENABLED
+              value: "false"
+          ports:
+            - name: web
+              containerPort: 7878
+          readinessProbe:
+            httpGet:
+              path: /ping
+              port: web
+          volumeMounts:
+            - name: config
+              mountPath: /config
+            # The whole share, as in qBittorrent: imports from /data/torrents are then hardlinks
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: config
+          persistentVolumeClaim:
+            claimName: radarr-config
+        - name: data
+          persistentVolumeClaim:
+            claimName: arr-pvc-data

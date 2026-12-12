@@ -8,3 +8,4 @@ namespace: arr
 resources:
   - ./namespace.yaml
   - ./nfs.yaml
+  - ./api-keys-secret.yaml

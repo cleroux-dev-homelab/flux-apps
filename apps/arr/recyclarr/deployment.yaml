@@ -1,0 +1,111 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: recyclarr
+spec:
+  replicas: 1
+  # The server locks its state directory, so two pods can't overlap
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: recyclarr
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: recyclarr
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: recyclarr
+          image: ghcr.io/recyclarr/recyclarr:9.0.0 # {"$imagepolicy": "flux-system:recyclarr"}
+          env:
+            - name: TZ
+              value: America/Toronto
+            - name: RECYCLARR_CONFIG_DIR
+              value: /config
+            - name: RECYCLARR_STATE_DIR
+              value: /state
+            - name: RECYCLARR_DATA_DIR
+              value: /cache
+            - name: RECYCLARR_API_KEY_FILE
+              value: /run/secrets/recyclarr/api-key
+            - name: SONARR_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: arr-api-keys
+                  key: SONARR_API_KEY
+            - name: RADARR_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: arr-api-keys
+                  key: RADARR_API_KEY
+          ports:
+            - name: api
+              containerPort: 7982
+            - name: management
+              containerPort: 7983
+          # The first start downloads the TRaSH Guides before it answers
+          startupProbe:
+            httpGet:
+              path: /livez
+              port: management
+            periodSeconds: 10
+            failureThreshold: 30
+          livenessProbe:
+            httpGet:
+              path: /livez
+              port: management
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: management
+          resources:
+            requests:
+              cpu: 50m
+              memory: 256Mi
+            limits:
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: config
+              mountPath: /config
+              readOnly: true
+            - name: state
+              mountPath: /state
+            - name: cache
+              mountPath: /cache
+            - name: tmp
+              mountPath: /tmp
+            - name: api-key
+              mountPath: /run/secrets/recyclarr
+              readOnly: true
+      volumes:
+        - name: config
+          configMap:
+            name: recyclarr
+        # Which custom formats and profiles Recyclarr created; without it, it loses track of them
+        - name: state
+          persistentVolumeClaim:
+            claimName: recyclarr-state
+        # Downloaded guides only, fetched again on start
+        - name: cache
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
+        - name: api-key
+          secret:
+            secretName: recyclarr-api-key

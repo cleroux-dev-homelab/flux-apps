@@ -116,3 +116,78 @@ spec:
   policy:
     semver:
       range: "3.x"
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: sonarr
+spec:
+  image: "ghcr.io/linuxserver/sonarr"
+  interval: 1h
+  provider: generic
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: sonarr
+spec:
+  imageRepositoryRef:
+    name: sonarr
+  filterTags:
+    # Stable builds, e.g. 4.0.20.3014-ls8; the develop-5.x tags don't match. The -ls counter
+    # restarted at 4.0.20 (4.0.19 was -ls324), so it can't be sorted on alone: version first, then
+    # the build as a prerelease, which semver orders numerically
+    pattern: '^(?P<major>\d+)\.(?P<minor>\d+)\.(?P<patch>\d+)\.\d+-ls(?P<build>\d+)$'
+    extract: "$major.$minor.$patch-$build"
+  policy:
+    # A new major version waits for a manual bump
+    semver:
+      range: ">=4.0.0-0 <5.0.0-0"
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: radarr
+spec:
+  image: "ghcr.io/linuxserver/radarr"
+  interval: 1h
+  provider: generic
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: radarr
+spec:
+  imageRepositoryRef:
+    name: radarr
+  filterTags:
+    # Stable builds, e.g. 7.0.3.10918-ls330; the nightly tags don't match. Sorted like Sonarr's,
+    # in case this -ls counter restarts too
+    pattern: '^(?P<major>\d+)\.(?P<minor>\d+)\.(?P<patch>\d+)\.\d+-ls(?P<build>\d+)$'
+    extract: "$major.$minor.$patch-$build"
+  policy:
+    semver:
+      range: ">=7.0.0-0 <8.0.0-0"
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: recyclarr
+spec:
+  image: "ghcr.io/recyclarr/recyclarr"
+  interval: 1h
+  provider: generic
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: recyclarr
+spec:
+  imageRepositoryRef:
+    name: recyclarr
+  filterTags:
+    pattern: '^\d+\.\d+\.\d+$'
+  policy:
+    # Major versions change the configuration (9.0 made it a server)
+    semver:
+      range: 9.x

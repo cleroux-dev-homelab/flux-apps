@@ -1,0 +1,59 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sonarr
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: sonarr
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: sonarr
+    spec:
+      containers:
+        - name: sonarr
+          image: ghcr.io/linuxserver/sonarr:4.0.20.3014-ls8 # {"$imagepolicy": "flux-system:sonarr"}
+          env:
+            - name: PUID
+              value: "1000"
+            - name: PGID
+              value: "100" # users, the group of the Media share
+            - name: UMASK
+              value: "002"
+            - name: TZ
+              value: America/Toronto
+            # Authelia's gate is the login; network-policy.yaml keeps every other pod away
+            - name: SONARR__AUTH__METHOD
+              value: External
+            - name: SONARR__AUTH__APIKEY
+              valueFrom:
+                secretKeyRef:
+                  name: arr-api-keys
+                  key: SONARR_API_KEY
+            - name: SONARR__LOG__ANALYTICSENABLED
+              value: "false"
+          ports:
+            - name: web
+              containerPort: 8989
+          readinessProbe:
+            httpGet:
+              path: /ping
+              port: web
+          volumeMounts:
+            - name: config
+              mountPath: /config
+            # The whole share, as in qBittorrent: imports from /data/torrents are then hardlinks
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: config
+          persistentVolumeClaim:
+            claimName: sonarr-config
+        - name: data
+          persistentVolumeClaim:
+            claimName: arr-pvc-data
