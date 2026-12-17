@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: actual-http
-          image: docker.io/jhonderson/actual-http-api:26.12.0 # {"$imagepolicy": "flux-system:actual-http"}
+          image: docker.io/jhonderson/actual-http-api:26.12.1 # {"$imagepolicy": "flux-system:actual-http"}
           env:
             - name: ACTUAL_SERVER_URL
               value: http://actual-server:5006
