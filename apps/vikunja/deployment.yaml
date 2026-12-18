@@ -1,4 +1,3 @@
----
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -19,7 +18,7 @@ spec:
         fsGroup: 1000 # Image runs as uid 1000, files volume must be writable
       containers:
         - name: vikunja
-          image: docker.io/vikunja/vikunja:2.8.0 # {"$imagepolicy": "flux-system:vikunja"}
+          image: docker.io/vikunja/vikunja:2.9.1 # {"$imagepolicy": "flux-system:vikunja"}
           imagePullPolicy: IfNotPresent
           envFrom:
             - configMapRef:
