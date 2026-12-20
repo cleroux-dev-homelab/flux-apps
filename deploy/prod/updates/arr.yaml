@@ -215,3 +215,26 @@ spec:
   policy:
     semver:
       range: "3.x"
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: qbittorrent-exporter
+spec:
+  image: "ghcr.io/martabal/qbittorrent-exporter"
+  interval: 1h
+  provider: generic
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: qbittorrent-exporter
+spec:
+  imageRepositoryRef:
+    name: qbittorrent-exporter
+  filterTags:
+    pattern: '^v(?P<version>\d+\.\d+\.\d+)$'
+    extract: "$version"
+  policy:
+    semver:
+      range: "2.x"

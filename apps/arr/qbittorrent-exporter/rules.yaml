@@ -1,0 +1,28 @@
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: qbittorrent-vpn
+  annotations:
+    kustomize.toolkit.fluxcd.io/substitute: disabled
+spec:
+  groups:
+    - name: qbittorrent-vpn
+      rules:
+        # gluetun reconnects on its own within a minute or two, so only a lasting outage alerts.
+        # Depending on what drops, qBittorrent shows "disconnected" or "firewalled" (its sockets
+        # stay open but nothing reaches them).
+        - alert: TorrentVpnDown
+          expr: qbittorrent_transfer_connection_status{connection_status!="connected"} == 1
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "qBittorrent has been {{ $labels.connection_status }} for 15 minutes: the VPN (gluetun) or AirVPN's forwarded port is down"
+        - alert: TorrentVpnStatusMissing
+          expr: absent(qbittorrent_transfer_connection_status)
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "No connection status from qBittorrent for 15 minutes: qBittorrent or its exporter is down, so the VPN state is unknown"

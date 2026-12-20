@@ -27,6 +27,7 @@ spec:
                 - qui
                 - sonarr
                 - radarr
+                - qbittorrent-exporter
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: homepage
             app.kubernetes.io/name: homepage
