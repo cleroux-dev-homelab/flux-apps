@@ -9,6 +9,9 @@ metadata:
     gethomepage.dev/name: Radarr
     gethomepage.dev/description: Movies
     gethomepage.dev/icon: radarr.png
+    gethomepage.dev/widget.type: radarr
+    gethomepage.dev/widget.url: http://radarr.arr.svc:7878
+    gethomepage.dev/widget.key: '{{HOMEPAGE_VAR_RADARR_KEY}}'
 spec:
   parentRefs:
     - name: private-gateway

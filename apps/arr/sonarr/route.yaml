@@ -9,6 +9,9 @@ metadata:
     gethomepage.dev/name: Sonarr
     gethomepage.dev/description: TV Shows
     gethomepage.dev/icon: sonarr.png
+    gethomepage.dev/widget.type: sonarr
+    gethomepage.dev/widget.url: http://sonarr.arr.svc:8989
+    gethomepage.dev/widget.key: '{{HOMEPAGE_VAR_SONARR_KEY}}'
 spec:
   parentRefs:
     - name: private-gateway

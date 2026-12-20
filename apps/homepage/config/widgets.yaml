@@ -1,0 +1,18 @@
+---
+- search:
+    provider: google
+    target: _blank
+- openmeteo:
+    label: Sherbrooke
+    latitude: 45.4042
+    longitude: -71.8929
+    timezone: America/Toronto
+    units: metric
+    # Minutes, to stay within the free API's rate limits
+    cache: 15
+- datetime:
+    text_size: xl
+    format:
+      dateStyle: long
+      timeStyle: short
+      hourCycle: h23

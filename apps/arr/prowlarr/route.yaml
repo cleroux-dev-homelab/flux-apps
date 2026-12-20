@@ -9,6 +9,9 @@ metadata:
     gethomepage.dev/name: Prowlarr
     gethomepage.dev/description: Indexers
     gethomepage.dev/icon: prowlarr.png
+    gethomepage.dev/widget.type: prowlarr
+    gethomepage.dev/widget.url: http://prowlarr.arr.svc:9696
+    gethomepage.dev/widget.key: '{{HOMEPAGE_VAR_PROWLARR_KEY}}'
 spec:
   parentRefs:
     - name: private-gateway

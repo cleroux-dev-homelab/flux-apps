@@ -5,10 +5,14 @@ metadata:
   name: vikunja
   annotations:
     gethomepage.dev/enabled: "true"
-    gethomepage.dev/group: Applications
+    gethomepage.dev/group: Everyday
     gethomepage.dev/name: Vikunja
     gethomepage.dev/description: Task Manager
     gethomepage.dev/icon: vikunja.png
+    gethomepage.dev/widget.type: vikunja
+    gethomepage.dev/widget.url: http://vikunja.vikunja.svc:3456
+    gethomepage.dev/widget.key: '{{HOMEPAGE_VAR_VIKUNJA_KEY}}'
+    gethomepage.dev/widget.version: "2"
 spec:
   parentRefs:
     - name: private-gateway

@@ -18,10 +18,13 @@ metadata:
   name: paperless-webserver
   annotations:
     gethomepage.dev/enabled: "true"
-    gethomepage.dev/group: Applications
+    gethomepage.dev/group: Everyday
     gethomepage.dev/name: Paperless-ngx
     gethomepage.dev/description: Documents Store
     gethomepage.dev/icon: paperless-ngx.png
+    gethomepage.dev/widget.type: paperlessngx
+    gethomepage.dev/widget.url: http://paperless-web.paperless-ngx.svc:8000
+    gethomepage.dev/widget.key: '{{HOMEPAGE_VAR_PAPERLESS_KEY}}'
 spec:
   parentRefs:
     - name: private-gateway

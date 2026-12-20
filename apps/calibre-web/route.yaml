@@ -5,10 +5,14 @@ metadata:
   name: calibre-web
   annotations:
     gethomepage.dev/enabled: "true"
-    gethomepage.dev/group: Applications
+    gethomepage.dev/group: Everyday
     gethomepage.dev/name: Calibre-web
     gethomepage.dev/description: Book Library
     gethomepage.dev/icon: calibre-web.png
+    gethomepage.dev/widget.type: calibreweb
+    gethomepage.dev/widget.url: http://calibre-web.calibre-web.svc:8083
+    gethomepage.dev/widget.username: '{{HOMEPAGE_VAR_CALIBREWEB_USERNAME}}'
+    gethomepage.dev/widget.password: '{{HOMEPAGE_VAR_CALIBREWEB_PASSWORD}}'
 spec:
   parentRefs:
     - name: private-gateway

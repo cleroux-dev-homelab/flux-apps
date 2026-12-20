@@ -5,7 +5,7 @@ metadata:
   name: actual-server
   annotations:
     gethomepage.dev/enabled: "true"
-    gethomepage.dev/group: Applications
+    gethomepage.dev/group: Everyday
     gethomepage.dev/name: Actual Budget
     gethomepage.dev/description: Budgeting
     gethomepage.dev/icon: actual-budget.png

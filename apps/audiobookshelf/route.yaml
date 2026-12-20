@@ -5,10 +5,13 @@ metadata:
   name: audiobookshelf
   annotations:
     gethomepage.dev/enabled: "true"
-    gethomepage.dev/group: Applications
+    gethomepage.dev/group: Everyday
     gethomepage.dev/name: Audiobookshelf
     gethomepage.dev/description: Audiobook Library
     gethomepage.dev/icon: audiobookshelf.png
+    gethomepage.dev/widget.type: audiobookshelf
+    gethomepage.dev/widget.url: http://audiobookshelf.audiobookshelf.svc:80
+    gethomepage.dev/widget.key: '{{HOMEPAGE_VAR_AUDIOBOOKSHELF_KEY}}'
 spec:
   parentRefs:
     - name: private-gateway

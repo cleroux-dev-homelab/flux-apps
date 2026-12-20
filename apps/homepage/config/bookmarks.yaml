@@ -1,0 +1,11 @@
+---
+- Links:
+    - YouTube:
+        - icon: youtube.png
+          href: https://youtube.com
+    - GitHub:
+        - icon: github.png
+          href: https://github.com
+    - Codeberg:
+        - icon: codeberg.png
+          href: https://codeberg.org

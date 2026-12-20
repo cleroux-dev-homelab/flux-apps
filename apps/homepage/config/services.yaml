@@ -1,39 +1,174 @@
 ---
-# Apps in this repo come from gethomepage.dev/* annotations on their
-# HTTPRoutes. Only services deployed elsewhere and external links are
-# listed here.
-- Admin:
+# Apps in this repo come from gethomepage.dev/* annotations on their HTTPRoutes. This file holds
+# the status tiles, fed by VictoriaMetrics, and services deployed elsewhere.
+- Overview:
+    - worker-01:
+        icon: k3s.png
+        description: Cluster node
+        widget:
+          type: prometheusmetric
+          url: &vm http://vmsingle-monitoring-vmks.monitoring.svc:8428
+          refreshInterval: 15000
+          metrics:
+            - label: CPU
+              query: 100 * (1 - avg(rate(node_cpu_seconds_total{instance="10.0.30.10:9022",mode="idle"}[5m])))
+              format: &percent
+                type: number
+                suffix: "%"
+                options:
+                  maximumFractionDigits: 0
+            - label: Memory
+              query: 100 * (1 - node_memory_MemAvailable_bytes{instance="10.0.30.10:9022"} / node_memory_MemTotal_bytes{instance="10.0.30.10:9022"})
+              format: *percent
+    - totoro:
+        icon: mdi-nas
+        description: Storage
+        widget:
+          type: prometheusmetric
+          url: *vm
+          refreshInterval: 60000
+          metrics:
+            - label: Media free
+              query: node_filesystem_avail_bytes{instance="totoro.lan:9100",mountpoint="/srv/Media"}
+              format: &bytes
+                type: bytes
+            - label: Photos free
+              query: node_filesystem_avail_bytes{instance="totoro.lan:9100",mountpoint="/srv/Photos"}
+              format: *bytes
+    - Internet:
+        icon: mdi-web
+        description: calcifer WAN
+        widget:
+          type: prometheusmetric
+          url: *vm
+          refreshInterval: 15000
+          metrics:
+            - label: Down
+              query: rate(node_network_receive_bytes_total{instance="calcifer.lan:9100",device="ebox-wan"}[5m]) * 8
+              format: &bitrate
+                type: bitrate
+            - label: Up
+              query: rate(node_network_transmit_bytes_total{instance="calcifer.lan:9100",device="ebox-wan"}[5m]) * 8
+              format: *bitrate
+    - Health:
+        icon: alertmanager.png
+        description: Monitoring
+        widget:
+          type: prometheusmetric
+          url: *vm
+          refreshInterval: 30000
+          metrics:
+            - label: Alerts
+              query: count(ALERTS{alertstate="firing",severity=~"warning|critical"}) or vector(0)
+            - label: Targets down
+              query: count(up == 0) or vector(0)
+
+- Cluster:
+    - worker-01:
+        icon: k3s.png
+        description: Framework 11th gen
+        widget:
+          type: prometheusmetric
+          url: *vm
+          refreshInterval: 30000
+          metrics:
+            - label: Pods
+              query: count(kube_pod_status_phase{phase="Running"} == 1)
+            - label: Load
+              query: node_load5{instance="10.0.30.10:9022"}
+              format:
+                type: number
+                options:
+                  maximumFractionDigits: 1
+            - label: Temp
+              query: max(node_hwmon_temp_celsius{instance="10.0.30.10:9022"})
+              format:
+                type: number
+                suffix: " °C"
+                options:
+                  maximumFractionDigits: 0
+            - label: Disk free
+              query: node_filesystem_avail_bytes{instance="10.0.30.10:9022",mountpoint="/"}
+              format: *bytes
     - Grafana:
         icon: grafana.png
         href: https://grafana.${PRIVATE_DOMAIN}
-        description: Monitoring Dashboard
+        description: Dashboards
+
+- Storage:
+    - Media:
+        icon: mdi-filmstrip-box-multiple
+        description: totoro, single disk
+        widget:
+          type: prometheusmetric
+          url: *vm
+          refreshInterval: 300000
+          metrics:
+            - label: Free
+              query: node_filesystem_avail_bytes{instance="totoro.lan:9100",mountpoint="/srv/Media"}
+              format: *bytes
+            - label: Used
+              query: 100 * (1 - node_filesystem_avail_bytes{instance="totoro.lan:9100",mountpoint="/srv/Media"} / node_filesystem_size_bytes{instance="totoro.lan:9100",mountpoint="/srv/Media"})
+              format: *percent
+    - Safe pool:
+        icon: mdi-shield-check
+        description: totoro, RAID1 (Photos, Backups)
+        widget:
+          type: prometheusmetric
+          url: *vm
+          refreshInterval: 300000
+          metrics:
+            - label: Free
+              query: node_filesystem_avail_bytes{instance="totoro.lan:9100",mountpoint="/srv/Photos"}
+              format: *bytes
+            - label: Used
+              query: 100 * (1 - node_filesystem_avail_bytes{instance="totoro.lan:9100",mountpoint="/srv/Photos"} / node_filesystem_size_bytes{instance="totoro.lan:9100",mountpoint="/srv/Photos"})
+              format: *percent
+    - Games:
+        icon: mdi-gamepad-variant
+        description: totoro, SSD
+        widget:
+          type: prometheusmetric
+          url: *vm
+          refreshInterval: 300000
+          metrics:
+            - label: Free
+              query: node_filesystem_avail_bytes{instance="totoro.lan:9100",mountpoint="/mnt/games"}
+              format: *bytes
+            - label: Used
+              query: 100 * (1 - node_filesystem_avail_bytes{instance="totoro.lan:9100",mountpoint="/mnt/games"} / node_filesystem_size_bytes{instance="totoro.lan:9100",mountpoint="/mnt/games"})
+              format: *percent
+    - App data:
+        icon: mdi-database
+        description: worker-01, NVMe
+        widget:
+          type: prometheusmetric
+          url: *vm
+          refreshInterval: 300000
+          metrics:
+            - label: Free
+              query: node_filesystem_avail_bytes{instance="10.0.30.10:9022",mountpoint="/"}
+              format: *bytes
+            - label: Used
+              query: 100 * (1 - node_filesystem_avail_bytes{instance="10.0.30.10:9022",mountpoint="/"} / node_filesystem_size_bytes{instance="10.0.30.10:9022",mountpoint="/"})
+              format: *percent
+
+- Network:
     - Unifi 6 - OpenWRT:
         icon: unifi.png
         href: https://u6-plus.lan/cgi-bin/luci/
-        description: AP Management Web Interface
+        description: Access point
     - Managed Switch:
         icon: switch.png
         href: http://switch.lan
-        description: Swtich Management Web Interface
+        description: 8×2.5G switch
+
+- Access:
     - Authelia:
         icon: authelia.png
         href: https://auth.home.cleroux.dev
-        description: Authelia Login Page
+        description: Login
     - LLDAP:
         icon: lldap.png
         href: https://lldap.home.cleroux.dev
-        description: LLDAP Management Web Interface
-
-- Links:
-    - YouTube:
-        icon: youtube.png
-        href: https://youtube.com
-        description: Videos
-    - GitHub:
-        icon: github.png
-        href: https://github.com
-        description: Development
-    - Codeberg:
-        icon: codeberg.png
-        href: https://codeberg.org
-        description: Development
+        description: Users and groups

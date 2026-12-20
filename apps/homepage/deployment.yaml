@@ -40,6 +40,12 @@ spec:
             # Logging to file needs a writable /app/config
             - name: LOG_TARGETS
               value: stdout
+          # HOMEPAGE_VAR_* credentials for the app widgets on the HTTPRoutes. Until a key is set,
+          # its widget shows an API error.
+          envFrom:
+            - secretRef:
+                name: homepage-widgets
+                optional: true
           ports:
             - name: http
               containerPort: 3000

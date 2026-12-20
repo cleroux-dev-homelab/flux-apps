@@ -4,22 +4,57 @@ theme: dark
 color: slate
 background:
   image: /images/background.webp
-  # Only the values safelisted in Homepage's _app.jsx take effect
-  blur: xs
-  brightness: 75
-headerStyle: boxed
+  # cardBlur doesn't combine with the blur, saturate and brightness filters, so the image is
+  # darkened by blending it into the theme colour instead
+  opacity: 60
+cardBlur: md
+headerStyle: clean
 statusStyle: dot
+blockStyle: refined
+useEqualHeights: true
+hideVersion: true
 
 layout:
-  Applications:
+  # No tab, so it shows on every tab
+  Overview:
+    header: false
     style: row
     columns: 4
-  Downloads:
+  Everyday:
+    tab: Home
+    icon: mdi-home-heart
     style: row
     columns: 4
-  Admin:
+  Watch:
+    tab: Home
+    icon: mdi-television-play
     style: row
-    columns: 4
+    columns: 2
   Links:
+    tab: Home
+    icon: mdi-link-variant
+  Downloads:
+    tab: Media
+    icon: mdi-download-network
+    style: row
+    columns: 4
+  Cluster:
+    tab: Lab
+    icon: mdi-kubernetes
+    style: row
+    columns: 4
+  Storage:
+    tab: Lab
+    icon: mdi-harddisk
+    style: row
+    columns: 4
+  Network:
+    tab: Lab
+    icon: mdi-lan
+    style: row
+    columns: 4
+  Access:
+    tab: Lab
+    icon: mdi-shield-account
     style: row
     columns: 4

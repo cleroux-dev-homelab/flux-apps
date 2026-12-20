@@ -5,10 +5,14 @@ metadata:
   name: mealie
   annotations:
     gethomepage.dev/enabled: "true"
-    gethomepage.dev/group: Applications
+    gethomepage.dev/group: Everyday
     gethomepage.dev/name: Mealie
     gethomepage.dev/description: Recipe Planner
     gethomepage.dev/icon: mealie.png
+    gethomepage.dev/widget.type: mealie
+    gethomepage.dev/widget.url: http://mealie.mealie.svc:9000
+    gethomepage.dev/widget.key: '{{HOMEPAGE_VAR_MEALIE_KEY}}'
+    gethomepage.dev/widget.version: "2"
 spec:
   parentRefs:
     - name: private-gateway

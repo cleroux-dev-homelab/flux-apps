@@ -5,10 +5,16 @@ metadata:
   name: jellyfin
   annotations:
     gethomepage.dev/enabled: "true"
-    gethomepage.dev/group: Applications
+    gethomepage.dev/group: Watch
     gethomepage.dev/name: Jellyfin
     gethomepage.dev/description: Media Library
     gethomepage.dev/icon: jellyfin.png
+    gethomepage.dev/widget.type: jellyfin
+    gethomepage.dev/widget.url: http://jellyfin.jellyfin-system.svc:8096
+    gethomepage.dev/widget.key: '{{HOMEPAGE_VAR_JELLYFIN_KEY}}'
+    gethomepage.dev/widget.version: "2"
+    gethomepage.dev/widget.enableBlocks: "true"
+    gethomepage.dev/widget.enableNowPlaying: "true"
 spec:
   parentRefs:
     - name: private-gateway

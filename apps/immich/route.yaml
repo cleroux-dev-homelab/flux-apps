@@ -5,10 +5,14 @@ metadata:
   name: immich-server
   annotations:
     gethomepage.dev/enabled: "true"
-    gethomepage.dev/group: Applications
+    gethomepage.dev/group: Everyday
     gethomepage.dev/name: Immich
     gethomepage.dev/description: Photos
     gethomepage.dev/icon: immich.png
+    gethomepage.dev/widget.type: immich
+    gethomepage.dev/widget.url: http://immich-server.immich.svc:2283
+    gethomepage.dev/widget.key: '{{HOMEPAGE_VAR_IMMICH_KEY}}'
+    gethomepage.dev/widget.version: "2"
 spec:
   parentRefs:
     - name: private-gateway
