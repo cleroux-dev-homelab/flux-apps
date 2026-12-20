@@ -191,3 +191,27 @@ spec:
     # Major versions change the configuration (9.0 made it a server)
     semver:
       range: 9.x
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: seerr
+spec:
+  image: "ghcr.io/seerr-team/seerr"
+  interval: 1h
+  provider: generic
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: seerr
+spec:
+  imageRepositoryRef:
+    name: seerr
+  filterTags:
+    # Releases only: the develop, latest and v3.5 tags don't match
+    pattern: '^v(?P<version>\d+\.\d+\.\d+)$'
+    extract: "$version"
+  policy:
+    semver:
+      range: "3.x"
