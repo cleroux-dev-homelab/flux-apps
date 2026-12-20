@@ -14,6 +14,9 @@ layout:
   Applications:
     style: row
     columns: 4
+  Downloads:
+    style: row
+    columns: 4
   Admin:
     style: row
     columns: 4
