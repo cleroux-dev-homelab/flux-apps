@@ -9,9 +9,9 @@ metadata:
     gethomepage.dev/name: qui
     gethomepage.dev/description: Torrent Client
     gethomepage.dev/icon: qui.png
-    gethomepage.dev/widget.type: qbittorrent
-    gethomepage.dev/widget.url: http://qbittorrent.arr.svc:8080
-    gethomepage.dev/widget.key: '{{HOMEPAGE_VAR_QBITTORRENT_KEY}}'
+    gethomepage.dev/widget.type: qui
+    gethomepage.dev/widget.url: http://qui.arr.svc:7476
+    gethomepage.dev/widget.key: '{{HOMEPAGE_VAR_QUI_KEY}}'
 spec:
   parentRefs:
     - name: private-gateway
