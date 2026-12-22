@@ -17,10 +17,14 @@ spec:
         app.kubernetes.io/name: jellyfin
     spec:
       securityContext:
-        fsGroup: 100 # Be part of users group
+        # Readable media share (root:users, files 660), and the GPU's render group for transcoding
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 100
+        # kubelet makes the volumes group-writable at every start, root's old files included
+        fsGroup: 100
         supplementalGroups:
           - 303 # render
-          - 100 # users
       containers:
         - name: jellyfin
           image: ghcr.io/jellyfin/jellyfin:12.4 # {"$imagepolicy": "flux-system:jellyfin"}
@@ -47,6 +51,9 @@ spec:
               mountPath: /config
             - name: cache
               mountPath: /cache
+            # A remux writes the whole film here, which the snapshotted cache volume would keep for weeks
+            - name: transcodes
+              mountPath: /cache/transcodes
 
             # HW accel device
             - mountPath: /dev/dri
@@ -66,6 +73,10 @@ spec:
         - name: cache
           persistentVolumeClaim:
             claimName: jellyfin-cache
+        # On worker-01's /var. Past the limit kubelet evicts the pod, which stops playback
+        - name: transcodes
+          emptyDir:
+            sizeLimit: 100Gi
 
         # HW accel device
         - name: device-dri
