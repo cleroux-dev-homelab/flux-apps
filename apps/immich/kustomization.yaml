@@ -4,6 +4,7 @@ namespace: immich
 
 resources:
   - ./namespace.yaml
+  - ./network-policy.yaml
 
   - ./valkey
   - ./postgres

@@ -5,6 +5,7 @@ namespace: audiobookshelf
 
 resources:
   - ./namespace.yaml
+  - ./network-policy.yaml
   - ./config.yaml
   - ./deployment.yaml
   - ./pvc.yaml

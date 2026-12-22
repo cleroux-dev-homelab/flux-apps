@@ -5,6 +5,7 @@ namespace: vaultwarden
 
 resources:
   - ./namespace.yaml
+  - ./network-policy.yaml
   - ./admin-token.yaml
   - ./smtp-config.yaml
   - ./oidc-secret.yaml

@@ -4,6 +4,7 @@ namespace: paperless-ngx
 
 resources:
   - ./namespace.yaml
+  - ./network-policy.yaml
 
   - ./valkey
   - ./postgres

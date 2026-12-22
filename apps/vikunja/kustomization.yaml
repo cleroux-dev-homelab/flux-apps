@@ -5,6 +5,7 @@ namespace: vikunja
 
 resources:
   - ./namespace.yaml
+  - ./network-policy.yaml
   - ./config.yaml
   - ./secret.yaml
   - ./database.yaml

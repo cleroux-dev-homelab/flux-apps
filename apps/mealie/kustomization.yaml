@@ -5,6 +5,7 @@ namespace: mealie
 
 resources:
   - ./namespace.yaml
+  - ./network-policy.yaml
   - ./config.yaml
   - ./oidc-secret.yaml
   - ./database.yaml
