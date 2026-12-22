@@ -16,6 +16,7 @@ spec:
       labels:
         app.kubernetes.io/name: jellyfin
     spec:
+      automountServiceAccountToken: false
       securityContext:
         # Readable media share (root:users, files 660), and the GPU's render group for transcoding
         runAsNonRoot: true

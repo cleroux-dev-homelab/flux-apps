@@ -5,6 +5,7 @@ namespace: jellyfin-system
 
 resources:
   - ./namespace.yaml
+  - ./network-policy.yaml
   - ./deployment.yaml
   - ./pvc.yaml
   - ./media-pvc.yaml

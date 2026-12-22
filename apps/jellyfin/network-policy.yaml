@@ -1,0 +1,65 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: jellyfin
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: jellyfin
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: envoy-gateway-system
+            app.kubernetes.io/name: envoy
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: homepage
+            app.kubernetes.io/name: homepage
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: arr
+            app.kubernetes.io/name: seerr
+      toPorts:
+        - ports:
+            - port: "8096"
+              protocol: TCP
+  # Meant to face the internet: if it's taken over, it must not reach the other pods, worker-01
+  # (no host firewall) or the home network
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+    # LDAP logins, from LLDAP on calcifer
+    - toCIDR:
+        - 10.0.30.1/32
+      toPorts:
+        - ports:
+            - port: "3890"
+              protocol: TCP
+    # Metadata, subtitles and plugin updates
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except:
+            - 10.0.0.0/8
+            - 100.64.0.0/10
+            - 169.254.0.0/16
+            - 172.16.0.0/12
+            - 192.168.0.0/16
+        - cidr: ::/0
+          except:
+            # The home prefix: LAN, VPN and cluster addresses are all global
+            - 2606:6d00:ffb:6600::/56
+            - fc00::/7
+            - fe80::/10
+      toPorts:
+        - ports:
+            - port: "80"
+              protocol: TCP
+            - port: "443"
+              protocol: TCP
