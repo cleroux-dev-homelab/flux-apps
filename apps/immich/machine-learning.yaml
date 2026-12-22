@@ -16,17 +16,24 @@ spec:
         app.kubernetes.io/name: immich-machine-learning
     spec:
       securityContext:
+        runAsNonRoot: true
         runAsUser: 1000
         runAsGroup: 100
         supplementalGroups:
           - 303 # render
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: immich-machine-learning
           # OpenVINO runs the models on the Iris Xe; drop the suffix to fall back to the CPU.
           # v3.4.2 has no OpenVINO build and made no machine-learning changes.
           image: ghcr.io/immich-app/immich-machine-learning:v3.4.1-openvino
           securityContext:
-            privileged: true # /dev/dri is only usable from a privileged container, as for Jellyfin
+            # The image ships setuid binaries (su, mount, passwd)
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
           ports:
             - name: http
               containerPort: 3003
@@ -53,18 +60,15 @@ spec:
               memory: 1Gi
             limits:
               memory: 8Gi
+              # From the Intel GPU plugin in flux-infra: a hostPath /dev/dri only opens in a privileged container
+              gpu.intel.com/i915: 1
           volumeMounts:
             - name: cache
               mountPath: /cache
-            - name: device-dri
-              mountPath: /dev/dri
       volumes:
         - name: cache
           persistentVolumeClaim:
             claimName: immich-ml-cache
-        - name: device-dri
-          hostPath:
-            path: /dev/dri
 ---
 apiVersion: v1
 kind: Service

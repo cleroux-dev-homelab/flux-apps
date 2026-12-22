@@ -18,15 +18,22 @@ spec:
     spec:
       securityContext:
         # Group-writable on the Photos share (root:users 2775), and the GPU's render group for transcoding
+        runAsNonRoot: true
         runAsUser: 1000
         runAsGroup: 100
         supplementalGroups:
           - 303 # render
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: immich-server
           image: ghcr.io/immich-app/immich-server:v3.4.2
           securityContext:
-            privileged: true # /dev/dri is only usable from a privileged container, as for Jellyfin
+            # The image ships setuid binaries (su, mount, passwd)
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
           ports:
             - name: http
               containerPort: 2283
@@ -77,6 +84,8 @@ spec:
               memory: 512Mi
             limits:
               memory: 4Gi
+              # From the Intel GPU plugin in flux-infra: a hostPath /dev/dri only opens in a privileged container
+              gpu.intel.com/i915: 1
           volumeMounts:
             - name: photos
               mountPath: /data
@@ -87,8 +96,6 @@ spec:
             - name: config
               mountPath: /config
               readOnly: true
-            - name: device-dri
-              mountPath: /dev/dri
       volumes:
         - name: photos
           persistentVolumeClaim:
@@ -102,9 +109,6 @@ spec:
         - name: config
           secret:
             secretName: immich-config
-        - name: device-dri
-          hostPath:
-            path: /dev/dri
 ---
 apiVersion: v1
 kind: Service
