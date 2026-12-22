@@ -25,11 +25,17 @@ spec:
         fsGroup: 100
         supplementalGroups:
           - 303 # render
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: jellyfin
           image: ghcr.io/jellyfin/jellyfin:12.4 # {"$imagepolicy": "flux-system:jellyfin"}
           securityContext:
-            privileged: true # Container must run as privileged inside of the pod, required for hardware acceleration
+            # The image ships setuid binaries (su, mount, passwd)
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
           env:
             - name: JELLYFIN_PublishedServerUrl
               value: https://jellyfin.home.cleroux.dev
@@ -46,6 +52,9 @@ spec:
               cpu: 500m
             limits:
               cpu: "4"
+              # Quick Sync, from the Intel GPU plugin in flux-infra: it adds /dev/dri to the
+              # container, which a hostPath mount can only do for a privileged one
+              gpu.intel.com/i915: 1
           volumeMounts:
             - name: config
               mountPath: /config
@@ -54,10 +63,6 @@ spec:
             # A remux writes the whole film here, which the snapshotted cache volume would keep for weeks
             - name: transcodes
               mountPath: /cache/transcodes
-
-            # HW accel device
-            - mountPath: /dev/dri
-              name: device-dri
 
             # NFS share. The library folders keep their old paths, which Jellyfin's items are keyed on.
             - name: nfs-media
@@ -77,11 +82,6 @@ spec:
         - name: transcodes
           emptyDir:
             sizeLimit: 100Gi
-
-        # HW accel device
-        - name: device-dri
-          hostPath:
-            path: /dev/dri
 
         # NFS share
         - name: nfs-media
