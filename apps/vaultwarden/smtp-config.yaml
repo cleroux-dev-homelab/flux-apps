@@ -3,12 +3,7 @@ kind: Secret
 metadata:
     name: smtp-config
 stringData:
-    SMTP_HOST: ENC[AES256_GCM,data:7OXPel4kWO1kH4ePKPrI,iv:7/ezUZqw0ktXvZbayd4Bct53JwmRNuL0y4JoJzrIT9M=,tag:29hV0NiQvbB7x1oiLXmDHw==,type:str]
-    SMTP_FROM: ENC[AES256_GCM,data:gHduMPXyvcfqYogAssud6jMXKDFTZJY=,iv:6krh7zv6hLbTavuUxcMSPpYDi11y1uDZywE2jVZ3rto=,tag:p0fKUnIFpt1uk4ioW8gx8Q==,type:str]
-    SMTP_PORT: ENC[AES256_GCM,data:MdCo,iv:M4p3B+7kam+DDbuQuOh+w9OqFZar1xs4Z3eaB6Pa8Fs=,tag:kFm265yPhV4W7hW9te+2lg==,type:str]
-    SMTP_SECURITY: ENC[AES256_GCM,data:FPBC3pRTG2cu,iv:c45qYjLUsfebPBB5YuyvLSvos7kr5jOdSXRBvkQYTn4=,tag:J6Bqz9KJ9zqMl94P/FzmLg==,type:str]
-    SMTP_USERNAME: ENC[AES256_GCM,data:Rrsg8sK9mSuDm3t6C9drjCeH90NnfzQ=,iv:eU/63CM72bSnNJ6IVx5kgToyC21cwDaaLm7Bdf7rnNo=,tag:cx5cBHNzgObu5uno/wbXkA==,type:str]
-    SMTP_PASSWORD: ENC[AES256_GCM,data:WzbHkif6pwjmmZSMp1jA9+0qReCwWBIl2w==,iv:rzxPZcqqHboZmaDoo9cf5N70CUloTFj403ErgBHfClQ=,tag:HdQn7+eiIJx/mNaPFfzWEg==,type:str]
+    SMTP_PASSWORD: ENC[AES256_GCM,data:I1TCOx1JOeBaYQjX0V8HNhQ1geJz336oqw==,iv:XyOwcVnVeNCKN+7ZDfRCZL7hY/QlpUxEEl+by7MqOpg=,tag:JlUn6yKmypIlMXFC0ny56A==,type:str]
 sops:
     age:
         - enc: |
@@ -40,6 +35,6 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age193dn0vnyqj5kcf4lzze9c2vl3qat7pjkcf4ewp47jel8v2cdqggsgjj3yf
     encrypted_regex: ^(data|stringData)$
-    lastmodified: "2025-02-17T15:36:33Z"
-    mac: ENC[AES256_GCM,data:Z4JY3xMGYjd/nAXcjBYIsHDL9DDsOfoRztplH/qXQwNSGFeCstyw9om4xTWmPyMk8nXxsUBaFhzxns4n0SCPVlkTWJ9sg8gtjCfI6iNlKbwfLi3Biv/vd3lPBmZOlTrrnlaTZBFPSw+CpHXy1i06eiluXWO1UUU1UFJLRdPM7nE=,iv:lZY4LLCraAEENp/uUlf8zwS1qiwTCLKOwFo9SFEbtcg=,tag:c9sACsHOATaohNAQ7zrPwg==,type:str]
-    version: 3.9.3
+    lastmodified: "2026-12-27T20:25:07Z"
+    mac: ENC[AES256_GCM,data:uqr6Wq5ZrDkP/3+Lm9qmd/RlDRLX8vEtkrprgHKC+yB4W7JCYMaHcXvv0I1ze10T/KbrH7hhpCCxJ/keBYJ9YYyDtmtq8vKKklDena+ItITHmzNv+a4XbQSL/PQuktm8EfAadBJq+LoXowsBSqEj13tTM0PCuAkI1ODi7F8k988=,iv:mXvGgZKabQKW4xcf3+cnzYHDqgxDcBcEbbDRlt1Pm/s=,tag:ukrJSMwPLkVrQrS5yoUjwg==,type:str]
+    version: 3.13.3

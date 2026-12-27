@@ -38,6 +38,19 @@ spec:
             # No password logins, so Authelia's passkey check can't be skipped
             - name: SSO_ONLY
               value: "true"
+            # A send-only Migadu identity; its password is in smtp-config.yaml
+            - name: SMTP_HOST
+              value: smtp.migadu.com
+            - name: SMTP_PORT
+              value: "465"
+            - name: SMTP_SECURITY
+              value: force_tls
+            - name: SMTP_USERNAME
+              value: vault@noreply.${EXTERNAL_DOMAIN}
+            - name: SMTP_FROM
+              value: vault@noreply.${EXTERNAL_DOMAIN}
+            - name: SMTP_FROM_NAME
+              value: Homelab vault
           envFrom:
             - secretRef:
                 name: admin-token
