@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: radarr
-          image: ghcr.io/linuxserver/radarr:7.0.3.10918-ls331 # {"$imagepolicy": "flux-system:radarr"}
+          image: ghcr.io/linuxserver/radarr:7.1.2.11103-ls332 # {"$imagepolicy": "flux-system:radarr"}
           env:
             - name: PUID
               value: "1000"
