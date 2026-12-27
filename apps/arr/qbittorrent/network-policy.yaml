@@ -1,7 +1,7 @@
 ---
 # Egress is the second kill switch, outside the pod: if gluetun's own firewall ever goes away, the only
 # traffic that can still leave is WireGuard to AirVPN. Ingress keeps the other pods of the cluster away
-# from qBittorrent, and the proxy and FlareSolverr (an open way out through the VPN) to Prowlarr.
+# from qBittorrent, and the proxy and TRAWL (an open way out through the VPN) to Prowlarr.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:

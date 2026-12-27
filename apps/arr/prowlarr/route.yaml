@@ -24,7 +24,7 @@ spec:
         - name: prowlarr
           port: 9696
 ---
-# A search on a site behind Cloudflare waits for FlareSolverr (30-60 s), past Envoy's default
+# A search on a site behind Cloudflare waits for TRAWL (up to 60 s), past Envoy's default
 # 15 s request timeout
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: BackendTrafficPolicy

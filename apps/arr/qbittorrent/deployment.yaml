@@ -54,7 +54,7 @@ spec:
             # The port forwarded by AirVPN (Client Area > Ports), the same as qBittorrent's
             - name: FIREWALL_VPN_INPUT_PORTS
               value: "14086"
-            # qBittorrent's web UI, the HTTP proxy and FlareSolverr; network-policy.yaml says who may use them
+            # qBittorrent's web UI, the HTTP proxy and TRAWL; network-policy.yaml says who may use them
             - name: FIREWALL_INPUT_PORTS
               value: "8080,8888,8191"
             # Prowlarr sends its searches through it, so torrent sites see the VPN address
@@ -100,15 +100,44 @@ spec:
             # qBittorrent setting "Keep incomplete torrents in"
             - name: incomplete
               mountPath: /incomplete
-        # In this pod so that the sites it opens also see the VPN address
-        - name: flaresolverr
-          image: ghcr.io/flaresolverr/flaresolverr:v3.5.2 # {"$imagepolicy": "flux-system:flaresolverr"}
+        # Solves Cloudflare challenges for Prowlarr, which knows it as a FlareSolverr proxy (same API).
+        # In this pod so that the sites it opens also see the VPN address. No readiness probe: it would
+        # take qBittorrent out of its Service too.
+        - name: trawl
+          image: ghcr.io/germondai/trawl:2.0.1 # {"$imagepolicy": "flux-system:trawl"}
+          # The image defaults to root but doesn't need it
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1001
+            runAsGroup: 1001
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
           env:
             - name: TZ
               value: America/Toronto
+            # Instead of Redis
+            - name: SESSION_CACHE_DRIVER
+              value: memory
+            # Prowlarr needs the cookies, even for a page that loads without a browser
+            - name: FLARESOLVERR_COOKIE_FALLBACK
+              value: "true"
           ports:
-            - name: flaresolverr
+            - name: trawl
               containerPort: 8191
+          resources:
+            requests:
+              memory: 512Mi
+            limits:
+              memory: 3Gi
+          volumeMounts:
+            # Browser profiles and caches
+            - name: trawl-tmp
+              mountPath: /tmp
+            - name: trawl-shm
+              mountPath: /dev/shm
       volumes:
         - name: config
           persistentVolumeClaim:
@@ -123,3 +152,11 @@ spec:
           hostPath:
             path: /var/lib/downloads/qbittorrent
             type: Directory
+        # The browser's shared memory; the default 64 MB is too small. Counts towards trawl's limit.
+        - name: trawl-shm
+          emptyDir:
+            medium: Memory
+            sizeLimit: 1Gi
+        - name: trawl-tmp
+          emptyDir:
+            sizeLimit: 2Gi

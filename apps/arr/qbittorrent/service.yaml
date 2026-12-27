@@ -31,13 +31,13 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: flaresolverr
+  name: trawl
 spec:
   selector:
     app.kubernetes.io/name: qbittorrent
   type: ClusterIP
   ports:
-    - name: flaresolverr
+    - name: trawl
       protocol: TCP
       port: 8191
-      targetPort: flaresolverr
+      targetPort: trawl

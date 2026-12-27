@@ -27,7 +27,7 @@ spec:
         - name: sonarr
           port: 8989
 ---
-# An interactive search waits on Prowlarr, which can itself wait on FlareSolverr (30-60 s), past
+# An interactive search waits on Prowlarr, which can itself wait on TRAWL (up to 60 s), past
 # Envoy's default 15 s request timeout
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: BackendTrafficPolicy

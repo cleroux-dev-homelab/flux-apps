@@ -97,25 +97,25 @@ spec:
 apiVersion: image.toolkit.fluxcd.io/v1
 kind: ImageRepository
 metadata:
-  name: flaresolverr
+  name: trawl
 spec:
-  image: "ghcr.io/flaresolverr/flaresolverr"
+  image: "ghcr.io/germondai/trawl"
   interval: 1h
   provider: generic
 ---
 apiVersion: image.toolkit.fluxcd.io/v1
 kind: ImagePolicy
 metadata:
-  name: flaresolverr
+  name: trawl
 spec:
   imageRepositoryRef:
-    name: flaresolverr
+    name: trawl
   filterTags:
-    pattern: '^v(?P<version>\d+\.\d+\.\d+)$'
+    pattern: '^(?P<version>\d+\.\d+\.\d+)$'
     extract: "$version"
   policy:
     semver:
-      range: "3.x"
+      range: "2.x"
 ---
 apiVersion: image.toolkit.fluxcd.io/v1
 kind: ImageRepository
