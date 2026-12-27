@@ -36,6 +36,9 @@ spec:
         - ports:
             - port: "3000"
               protocol: TCP
+  # An empty rule allows nothing: it only ever answers Paperless
+  egress:
+    - {}
 ---
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
@@ -53,6 +56,9 @@ spec:
         - ports:
             - port: "9998"
               protocol: TCP
+  # An empty rule allows nothing: it only ever answers Paperless
+  egress:
+    - {}
 ---
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
@@ -70,6 +76,9 @@ spec:
         - ports:
             - port: "6379"
               protocol: TCP
+  # An empty rule allows nothing: it only ever answers Paperless
+  egress:
+    - {}
 ---
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
@@ -95,4 +104,12 @@ spec:
       toPorts:
         - ports:
             - port: "8000"
+              protocol: TCP
+  # The instance manager watches its Cluster. It finds the API server by address, so no DNS
+  egress:
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
               protocol: TCP

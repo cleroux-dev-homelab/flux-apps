@@ -45,3 +45,11 @@ spec:
         - ports:
             - port: "8000"
               protocol: TCP
+  # The instance manager watches its Cluster. It finds the API server by address, so no DNS
+  egress:
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
