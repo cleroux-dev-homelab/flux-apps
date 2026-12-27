@@ -21,6 +21,8 @@ spec:
             - gotenberg
             - --chromium-disable-javascript=true
             - --chromium-allow-list=file:///tmp/.*
+            # Left running, Chromium keeps retrying DNS lookups that the network policy drops
+            - --chromium-idle-shutdown-timeout=5m
           ports:
             - name: http
               containerPort: 3000
