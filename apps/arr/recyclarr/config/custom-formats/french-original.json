@@ -1,0 +1,30 @@
+{
+  "trash_id": "french-original-stated",
+  "name": "French Original (stated)",
+  "includeCustomFormatWhenRenaming": false,
+  "specifications": [
+    {
+      "name": "Original language",
+      "implementation": "LanguageSpecification",
+      "negate": false,
+      "required": true,
+      "fields": { "value": -2 }
+    },
+    {
+      "name": "French",
+      "implementation": "LanguageSpecification",
+      "negate": false,
+      "required": true,
+      "fields": { "value": 2 }
+    },
+    {
+      "name": "Language in the title",
+      "implementation": "ReleaseTitleSpecification",
+      "negate": false,
+      "required": true,
+      "fields": {
+        "value": "^(?!.*\\bENGLISH\\b).*\\b(?:S\\d{2,3}(?:E\\d{2,3})*|(?:19|20)\\d{2})\\b.*\\b(?:MULTI|TRUEFRENCH|FRENCH|VOF|VOQ|VF[FQI2]?)\\b(?![ ._-]*SUB)"
+      }
+    }
+  ]
+}

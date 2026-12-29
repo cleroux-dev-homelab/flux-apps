@@ -96,6 +96,15 @@ spec:
         - name: config
           configMap:
             name: recyclarr
+            items:
+              - key: recyclarr.yml
+                path: recyclarr.yml
+              - key: settings.yml
+                path: settings.yml
+              - key: french-original.json
+                path: custom-formats/sonarr/french-original.json
+              - key: french-original.json
+                path: custom-formats/radarr/french-original.json
         # Which custom formats and profiles Recyclarr created; without it, it loses track of them
         - name: state
           persistentVolumeClaim:

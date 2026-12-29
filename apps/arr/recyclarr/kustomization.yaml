@@ -16,3 +16,4 @@ configMapGenerator:
     files:
       - config/recyclarr.yml
       - config/settings.yml
+      - config/custom-formats/french-original.json
