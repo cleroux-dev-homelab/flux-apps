@@ -104,7 +104,7 @@ spec:
         # In this pod so that the sites it opens also see the VPN address. No readiness probe: it would
         # take qBittorrent out of its Service too.
         - name: trawl
-          image: ghcr.io/germondai/trawl:2.0.1 # {"$imagepolicy": "flux-system:trawl"}
+          image: ghcr.io/germondai/trawl:2.1.0 # {"$imagepolicy": "flux-system:trawl"}
           # The image defaults to root but doesn't need it
           securityContext:
             runAsNonRoot: true
